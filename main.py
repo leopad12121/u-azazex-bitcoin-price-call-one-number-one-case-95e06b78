@@ -36,6 +36,12 @@ def write_entry() -> Path:
     out.mkdir(parents=True, exist_ok=True)
     target = out / "entry.txt"
     target.write_text(text, encoding="utf-8")
+    # Read the file back: a partial write or encoding slip must fail loudly
+    # here instead of shipping a corrupt entry to the grader.
+    written = target.read_text(encoding="utf-8")
+    if written != text:
+        raise ValueError("entry.txt round-trip mismatch")
+    print(f"wrote {target} ({len(text)} chars)", flush=True)
     return target
 
 
